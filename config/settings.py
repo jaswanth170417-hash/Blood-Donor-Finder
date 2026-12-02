@@ -1,11 +1,21 @@
 from pathlib import Path
+import os
 import dj_database_url
 from decouple import config, Csv
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+IS_RENDER = bool(RENDER_EXTERNAL_HOSTNAME)
 SECRET_KEY = config("SECRET_KEY", default="dev-only-change-me")
-DEBUG = config("DEBUG", default=True, cast=bool)
+if IS_RENDER and SECRET_KEY == "dev-only-change-me":
+    raise ImproperlyConfigured("Set a unique SECRET_KEY in the Render environment.")
+DEBUG = config("DEBUG", default=not IS_RENDER, cast=bool)
+if IS_RENDER:
+    DEBUG = False
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="127.0.0.1,localhost", cast=Csv())
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",

@@ -52,6 +52,8 @@ Open http://127.0.0.1:8000/
 
 - Build command: `pip install -r requirements.txt`
 - Start command: `gunicorn config.wsgi:application`
+- Set `SECRET_KEY` to a new, unique value and `DATABASE_URL` to your database connection string in Render's environment settings.
+- Render's hostname is added to `ALLOWED_HOSTS` automatically, and debug mode is disabled on Render.
 
 The WSGI application is in `config/wsgi.py`; set the Render start command to the module shown above.
 
