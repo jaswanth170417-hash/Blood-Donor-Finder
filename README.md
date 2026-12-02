@@ -48,6 +48,13 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000/
 
+## Deploy on Render
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn config.wsgi:application`
+
+The WSGI application is in `config/wsgi.py`; set the Render start command to the module shown above.
+
 ## Main routes
 - `/` — Home
 - `/donors/search/` — Search available donors
