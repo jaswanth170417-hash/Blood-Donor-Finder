@@ -2,6 +2,7 @@ from io import StringIO
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -296,7 +297,32 @@ class RoleAccountTests(TestCase):
 
         call_command("create_test_users", stdout=output)
 
-        self.assertEqual(User.objects.filter(username__startswith="test_").count(), 4)
-        self.assertTrue(User.objects.get(username="test_admin").is_staff)
-        self.assertEqual(UserProfile.objects.filter(user__username__startswith="test_").count(), 3)
+        expected = {
+            "donor": ("donor123", "donor"),
+            "patient": ("patient123", "requester"),
+            "hospital": ("hospital123", "hospital"),
+            "admin": ("admin123", None),
+        }
+        for username, (password, role) in expected.items():
+            user = User.objects.get(username=username)
+            self.assertTrue(user.check_password(password))
+            self.assertEqual(user.is_staff, role is None)
+            if role:
+                self.assertEqual(user.profile.role, role)
+        self.assertEqual(User.objects.count(), 4)
         self.assertIn("Administrator", output.getvalue())
+
+        call_command("create_test_users", stdout=StringIO())
+        self.assertEqual(User.objects.count(), 4)
+
+    @override_settings(DEBUG=False)
+    def test_demo_accounts_cannot_be_created_when_debug_is_disabled(self):
+        with self.assertRaises(CommandError):
+            call_command("create_test_users", stdout=StringIO())
+
+    @override_settings(
+        DATABASES={"default": {"ENGINE": "django.db.backends.postgresql"}}
+    )
+    def test_demo_accounts_cannot_be_created_in_postgresql(self):
+        with self.assertRaises(CommandError):
+            call_command("create_test_users", stdout=StringIO())

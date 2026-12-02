@@ -48,6 +48,16 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000/
 
+### Local demo logins
+
+For local development only, create demo accounts with:
+
+```bash
+python manage.py create_test_users
+```
+
+This command requires `DEBUG=True` and a local SQLite database. It creates `donor` / `donor123`, `patient` / `patient123`, `hospital` / `hospital123`, and `admin` / `admin123`. Existing accounts are left unchanged. Never use these shared demo passwords on a public deployment.
+
 ## Deploy on Render
 
 - Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
@@ -78,7 +88,7 @@ The WSGI application is in `config/wsgi.py`; set the Render start command to the
 - State, district, and city selectors use the bundled GeoNames India dataset. City choices include populated places over 500 residents and administrative seats; unlisted cities can be entered manually. GeoNames data is licensed under CC BY 4.0 and credited in the site footer.
 - Page-specific SEO titles and descriptions are provided; private account pages are marked `noindex`.
 - The theme toggle supports light and dark modes and remembers the selection in the browser.
-- In local development, run `python manage.py create_test_users` to create one temporary test account for each role. The command prints randomly generated passwords once and is disabled when `DEBUG=False`.
+- In local development, run `python manage.py create_test_users` to create the role-specific demo accounts. The command is limited to `DEBUG=True` and SQLite.
 - `BloodRequest.requested_by` links a request to the logged-in user.
 - Django's built-in authentication hashes passwords; the app never stores raw passwords.
 - Donor search cards show name, blood group, city/district/state and availability. Phone numbers and addresses are not displayed in public search. The contact link is available only after login.
