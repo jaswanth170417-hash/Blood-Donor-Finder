@@ -271,6 +271,7 @@ class RoleAccountTests(TestCase):
 
         self.assertContains(response, "Show password")
         self.assertContains(response, 'aria-controls="id_password"')
+        self.assertContains(response, 'href="/static/css/style.css"')
 
     def test_password_can_be_changed_without_signing_out(self):
         user = self.create_role_user("requester")
