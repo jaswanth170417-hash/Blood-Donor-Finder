@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Login | Blood Donor Finder India{% endblock %}
+{% block meta_description %}Sign in to your Blood Donor Finder account and continue to your personal dashboard.{% endblock %}
+{% block og_title %}Login | Blood Donor Finder India{% endblock %}
+{% block og_description %}Sign in to your Blood Donor Finder account and continue to your personal dashboard.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Blood Donor Finder</span>
+    <h1>Welcome back</h1>
+    <p>{{ role_description }}</p>
+  </div>
+</section>
+<section class="form-section">
+  <div class="container narrow">
+    <form method="post" class="form-card">
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' with form=form %}
+      <button class="password-toggle" type="button" data-password-toggle aria-controls="id_password" aria-pressed="false">Show password</button>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary full" type="submit">Sign in</button>
+      <p class="form-foot">New here? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

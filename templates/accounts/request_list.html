@@ -1,0 +1,15 @@
+<h2 class="table-title">Request history</h2>
+{% if my_requests %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Patient</th><th>Blood group</th><th>Required date</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for item in my_requests %}
+          <tr><td>{{ item.patient_name }}</td><td>{{ item.blood_group }}</td><td>{{ item.required_date }}</td><td><span class="status">{{ item.status }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state"><p>No blood requests have been submitted from this account yet.</p></div>
+{% endif %}

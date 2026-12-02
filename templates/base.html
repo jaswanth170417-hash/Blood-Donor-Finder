@@ -1,0 +1,77 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block meta_description %}Find blood donors across India, register as a donor, and connect with people who need blood.{% endblock %}">
+  <meta name="robots" content="{% block robots %}index,follow{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block og_title %}Blood Donor Finder India{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Find blood donors across India and connect with people who need blood.{% endblock %}">
+  <title>{% block title %}Blood Donor Finder India | Find Blood Donors{% endblock %}</title>
+  <script>
+    const savedTheme = localStorage.getItem("blood-donor-theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+  </script>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">+</span> Blood Donor Finder</a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="nav-links">
+      <a href="{% url 'home' %}">Home</a>
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'accounts:admin_dashboard' %}">Admin dashboard</a>
+        {% elif user.profile.role == 'donor' %}
+          <a href="{% url 'donors:search' %}">Find donors</a>
+          <a href="{% url 'donors:register' %}">Donor profile</a>
+          <a href="{% url 'donors:donor_dashboard' %}">Dashboard</a>
+        {% elif user.profile.role == 'hospital' %}
+          <a href="{% url 'donors:search' %}">Find donors</a>
+          <a href="{% url 'blood_requests:create' %}">New request</a>
+          <a href="{% url 'donors:hospital_dashboard' %}">Dashboard</a>
+        {% elif user.profile.role == 'requester' %}
+          <a href="{% url 'donors:search' %}">Find donors</a>
+          <a href="{% url 'blood_requests:create' %}">Request blood</a>
+          <a href="{% url 'donors:requester_dashboard' %}">Dashboard</a>
+        {% else %}
+          <a href="{% url 'donors:search' %}">Find donors</a>
+          <a href="{% url 'donors:register' %}">Become a Donor</a>
+          <a href="{% url 'blood_requests:create' %}">Request Blood</a>
+          <a href="{% url 'donors:dashboard' %}">Dashboard</a>
+        {% endif %}
+        <form class="inline-form" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="nav-logout" type="submit">Logout</button></form>
+      {% else %}
+        <a href="{% url 'donors:search' %}">Find donors</a>
+        <a href="{% url 'accounts:login' %}">Login</a><a class="nav-cta" href="{% url 'accounts:signup' %}">Join Now</a>
+      {% endif %}
+      <button class="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+    </nav>
+  </div>
+</header>
+<main>
+  {% if messages %}<div class="container messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer"><div class="container footer-inner"><div><a class="brand footer-brand" href="{% url 'home' %}"><span class="brand-mark">+</span> Blood Donor Finder</a><p>Connecting donors and patients. Every donation can make a difference.</p></div><div><strong>Quick links</strong>
+  {% if user.is_staff %}
+    <a href="{% url 'accounts:admin_dashboard' %}">Admin dashboard</a>
+  {% elif user.is_authenticated and user.profile.role == 'donor' %}
+    <a href="{% url 'donors:register' %}">Donor profile</a><a href="{% url 'donors:donor_dashboard' %}">Donor dashboard</a>
+  {% elif user.is_authenticated and user.profile.role == 'hospital' %}
+    <a href="{% url 'blood_requests:create' %}">New blood request</a><a href="{% url 'donors:hospital_dashboard' %}">Organization dashboard</a>
+  {% elif user.is_authenticated and user.profile.role == 'requester' %}
+    <a href="{% url 'blood_requests:create' %}">Request blood</a><a href="{% url 'donors:requester_dashboard' %}">My requests</a>
+  {% elif user.is_authenticated %}
+    <a href="{% url 'donors:search' %}">Find donors</a><a href="{% url 'donors:dashboard' %}">Dashboard</a>
+  {% else %}
+    <a href="{% url 'donors:search' %}">Find donors</a><a href="{% url 'accounts:login' %}">Login</a>
+  {% endif %}
+  </div><div><strong>Contact</strong><span>Email: support@blooddonorfinder.example</span><span>For emergencies, contact your local hospital or emergency service.</span><a href="https://www.geonames.org/">Location data: GeoNames (CC BY 4.0)</a></div></div><div class="copyright">© {% now "Y" %} Blood Donor Finder · Diploma Final-Year Project</div></footer>
+<script src="{% static 'js/main.js' %}"></script>
+</body></html>

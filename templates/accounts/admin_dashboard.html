@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | Blood Donor Finder{% endblock %}
+{% block meta_description %}Manage requests, donor availability, and user accounts.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Staff access</span>
+    <h1>Administrator dashboard</h1>
+    <p>Review platform activity and manage donors and blood requests.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="dashboard-stats">
+      <article class="info-card"><span class="eyebrow">Donor profiles</span><strong>{{ donor_count }}</strong></article>
+      <article class="info-card"><span class="eyebrow">Available donors</span><strong>{{ available_count }}</strong></article>
+      <article class="info-card"><span class="eyebrow">All requests</span><strong>{{ request_count }}</strong></article>
+      <article class="info-card"><span class="eyebrow">Pending review</span><strong>{{ pending_count }}</strong></article>
+    </div>
+    <div class="dashboard-actions">
+      <a class="btn btn-outline" href="{% url 'donors:search' %}">View donor search</a>
+    </div>
+    <section class="admin-section">
+      <h2 class="table-title">Blood requests</h2>
+      {% if requests_page %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Patient / contact</th><th>Blood group</th><th>Hospital / location</th><th>Required date</th><th>Request details</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for item in requests_page %}
+                <tr>
+                  <td>{{ item.patient_name }}<br><small>{{ item.contact_number }}</small></td>
+                  <td>{{ item.blood_group }}</td>
+                  <td>{{ item.hospital_name }}<br><small>{{ item.location }}</small></td>
+                  <td>{{ item.required_date }}</td>
+                  <td>{{ item.description|default:"—" }}</td>
+                  <td>
+                    <form class="admin-action-form" method="post" action="{% url 'accounts:update_request_status' item.id %}">
+                      {% csrf_token %}
+                      <select name="status" aria-label="Request status for {{ item.patient_name }}">
+                        {% for value, label in request_status_choices %}<option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                      </select>
+                      <button class="btn btn-primary btn-small" type="submit">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6">No requests have been submitted.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% include 'includes/pagination.html' with page_obj=requests_page query_key='requests_page' %}
+      {% endif %}
+    </section>
+    <section class="admin-section">
+      <h2 class="table-title">Donor profiles</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Donor</th><th>Blood group</th><th>Contact</th><th>Address</th><th>Availability</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for donor in donors_page %}
+              <tr>
+                <td>{{ donor.full_name }}<br><small>{{ donor.user.username }} · {{ donor.age }} years</small></td>
+                <td>{{ donor.blood_group }}</td>
+                <td>{{ donor.phone }}<br><small>{{ donor.email }}</small></td>
+                <td>{{ donor.address }}, {{ donor.city }}, {{ donor.district }}, {{ donor.state }}</td>
+                <td>{% if donor.availability %}Available{% else %}Unavailable{% endif %}</td>
+                <td>
+                  <form method="post" action="{% url 'accounts:toggle_donor_availability' donor.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-outline btn-small" type="submit">{% if donor.availability %}Mark unavailable{% else %}Mark available{% endif %}</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">No donor profiles have been created.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include 'includes/pagination.html' with page_obj=donors_page query_key='donors_page' %}
+    </section>
+    <section class="admin-section">
+      <h2 class="table-title">User accounts</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Account</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for account in users_page %}
+              <tr>
+                <td>{{ account.username }}</td>
+                <td>{{ account.email|default:"—" }}</td>
+                <td>{{ account.dashboard_role }}</td>
+                <td>{% if account.is_active %}Active{% else %}Disabled{% endif %}</td>
+                <td>
+                  {% if account != user and not account.is_superuser %}
+                    <form method="post" action="{% url 'accounts:toggle_user_active' account.id %}">
+                      {% csrf_token %}
+                      <button class="btn btn-outline btn-small" type="submit">{% if account.is_active %}Disable{% else %}Enable{% endif %}</button>
+                    </form>
+                  {% else %}
+                    <span class="help">Protected</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">No accounts found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include 'includes/pagination.html' with page_obj=users_page query_key='users_page' %}
+    </section>
+  </div>
+</section>
+{% endblock %}

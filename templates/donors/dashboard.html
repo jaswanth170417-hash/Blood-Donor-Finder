@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Donor Dashboard | Blood Donor Finder{% endblock %}
+{% block meta_description %}Manage your blood donor profile and availability.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Donor account</span>
+    <h1>Your donor dashboard</h1>
+    <p>Welcome, {{ user.username }}. Keep your donor details and availability up to date.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="dashboard-actions">
+      <a class="btn btn-primary" href="{% url 'donors:register' %}">{% if donor %}Update donor profile{% else %}Create donor profile{% endif %}</a>
+      <a class="btn btn-outline" href="{% url 'donors:search' %}">Find other donors</a>
+    </div>
+    {% if donor %}
+      <article class="info-card profile-card">
+        <span class="eyebrow">Your profile</span>
+        <h2>{{ donor.full_name }}</h2>
+        <p><strong>{{ donor.blood_group }}</strong> · {{ donor.city }}, {{ donor.district }}, {{ donor.state }}</p>
+        <p>Status: {% if donor.availability %}Available to donate{% else %}Not currently available{% endif %}</p>
+      </article>
+    {% else %}
+      <div class="empty-state">
+        <h3>Complete your donor profile</h3>
+        <p>Add your blood group and location so people can find you when needed.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

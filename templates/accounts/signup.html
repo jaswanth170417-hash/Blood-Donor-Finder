@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Create a Blood Donor Finder Account{% endblock %}
+{% block meta_description %}Create an account to register as a donor, request blood, or coordinate as a hospital in India.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1>Create your account</h1>
+    <p>Choose the account type that best describes you.</p>
+  </div>
+</section>
+<section class="form-section">
+  <div class="container narrow">
+    <form method="post" class="form-card">
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' with form=form %}
+      <button class="btn btn-primary full" type="submit">Create Account</button>
+      <p class="form-foot">Already registered? <a href="{% url 'accounts:login' %}">Login</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

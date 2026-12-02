@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}My Blood Requests | Blood Donor Finder{% endblock %}
+{% block meta_description %}Review and track blood requests submitted from your account.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Patient / requester</span>
+    <h1>Your blood requests</h1>
+    <p>Welcome, {{ user.username }}. Create a request and follow its review status here.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="dashboard-actions">
+      <a class="btn btn-primary" href="{% url 'blood_requests:create' %}">Create blood request</a>
+      <a class="btn btn-outline" href="{% url 'donors:search' %}">Find donors</a>
+    </div>
+    {% include 'accounts/request_list.html' with my_requests=my_requests %}
+  </div>
+</section>
+{% endblock %}

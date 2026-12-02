@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Hospital Dashboard | Blood Donor Finder{% endblock %}
+{% block meta_description %}Track blood requests submitted by your hospital or organization.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Hospital / organization</span>
+    <h1>Organization dashboard</h1>
+    <p>Welcome, {{ user.username }}. Monitor requests submitted by your organization.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="dashboard-stats">
+      <article class="info-card"><span class="eyebrow">Your requests</span><strong>{{ my_requests.count }}</strong></article>
+      <article class="info-card"><span class="eyebrow">Awaiting review</span><strong>{{ pending_count }}</strong></article>
+    </div>
+    <div class="dashboard-actions">
+      <a class="btn btn-primary" href="{% url 'blood_requests:create' %}">Submit a blood request</a>
+      <a class="btn btn-outline" href="{% url 'donors:search' %}">Find donors</a>
+    </div>
+    {% include 'accounts/request_list.html' with my_requests=my_requests %}
+  </div>
+</section>
+{% endblock %}
