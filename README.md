@@ -1,6 +1,6 @@
 # Blood Donor Finder
 
-A beginner-friendly Django application using HTML, CSS, JavaScript and PostgreSQL (Supabase-compatible).
+A beginner-friendly Django application using HTML, CSS, JavaScript and PostgreSQL (Supabase-compatible). It connects patients with blood donors based on blood group and location, making blood donation requests and donor searching easier.
 
 ## 1. Requirements
 - Python 3.10+
