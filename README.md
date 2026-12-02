@@ -50,10 +50,11 @@ Open http://127.0.0.1:8000/
 
 ## Deploy on Render
 
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn config.wsgi:application`
+- Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- Start command: `python manage.py migrate --noinput && gunicorn config.wsgi:application`
 - Set `SECRET_KEY` to a new, unique value and `DATABASE_URL` to your database connection string in Render's environment settings.
 - Render's hostname is added to `ALLOWED_HOSTS` automatically, and debug mode is disabled on Render.
+- Configure `DATABASE_URL` with a persistent database; Render's default SQLite database is ephemeral.
 
 The WSGI application is in `config/wsgi.py`; set the Render start command to the module shown above.
 
